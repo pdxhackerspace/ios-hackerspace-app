@@ -15,7 +15,7 @@ concurrency:
 jobs:
   package:
     name: Lint and package tests
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -25,8 +25,8 @@ jobs:
 
   app:
     name: App (${{ matrix.brand }}, ${{ matrix.appearance }})
-    runs-on: xcode-27
-    timeout-minutes: 40
+    runs-on: macos-26
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -42,6 +42,8 @@ jobs:
         run: scripts/test-ui.sh example
         env:
           APPEARANCE: ${{ matrix.appearance }}
+          # The hosted machine is too small for several simulators at once.
+          WORKERS: 1
       # Real brands are only built, so that CI does not depend on a space's live servers.
       - if: matrix.brand != 'example'
         run: |
