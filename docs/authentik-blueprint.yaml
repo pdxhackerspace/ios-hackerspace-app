@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
+#
+# Sign-in for the member app. Check the values under `context`, then see docs/setup-authentik.md.
+version: 1
+metadata:
+  name: Hackerspace member app
+context:
+  redirect_uri: "org.pdxhackerspace.memberapp:/oauth/callback"
+  client_id: hackerspace-member-app
+  members_group: members
+  signing_key: authentik Self-signed Certificate
+entries:
+  - id: provider
+    model: authentik_providers_oauth2.oauth2provider
+    identifiers:
+      name: Member app
+    attrs:
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      client_type: public
+      client_id: !Context client_id
+      grant_types: [authorization_code, refresh_token]
+      redirect_uris:
+        - matching_mode: strict
+          url: !Context redirect_uri
+      signing_key: !Find [authentik_crypto.certificatekeypair, [name, !Context signing_key]]
+      # Must match the providers your web apps use, so that `sub` names the same member.
+      sub_mode: hashed_user_id
+      issuer_mode: per_provider
+      include_claims_in_id_token: true
+      access_token_validity: minutes=10
+      refresh_token_validity: days=30
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-openid]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-email]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-profile]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-offline_access]]
+
+  - id: application
+    model: authentik_core.application
+    identifiers:
+      slug: member-app
+    attrs:
+      name: Member app
+      provider: !KeyOf provider
+      policy_engine_mode: any
+      # The app is opened from a phone, so leave it out of the web application list.
+      meta_launch_url: blank://blank
+
+  # Only this group may sign in.
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf application
+      group: !Find [authentik_core.group, [name, !Context members_group]]
+    attrs:
+      order: 0
+      enabled: true

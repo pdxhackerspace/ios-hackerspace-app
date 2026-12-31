@@ -18,7 +18,7 @@ struct FormSheet<Fields: View>: View {
         NavigationStack {
             Form {
                 fields
-                TitledSection(footnote: "Your name is on the report. Up to 200 characters for the first line.") {
+                Section {
                     PrimaryButton(actionTitle, isWorking: action.isWorking) {
                         Task {
                             guard await action.run("Sent", send) else { return }
@@ -61,13 +61,14 @@ struct ClearPrintForm: View {
             let failure = worked == false ? (reason: reason, detail: Optional(detail)) : nil
             _ = try await module.service.clear(job, failure: failure)
         } onDone: { onDone() } fields: {
-            Section {
-                Text("Take \(job.displayName) off the printer first.")
+            Section { Text("Take \(job.displayName) off the printer first.") }
+            TitledSection("Did the print work?") {
                 Picker("Did the print work?", selection: $worked) {
                     Text("Yes, it worked").tag(Bool?.some(true))
                     Text("No, it failed").tag(Bool?.some(false))
                 }
                 .pickerStyle(.inline)
+                .labelsHidden()
             }
             if worked == false {
                 TitledSection("What went wrong?") {
@@ -80,7 +81,7 @@ struct ClearPrintForm: View {
                     } else if let error = options.error {
                         ProblemView(error) { Task { await options.load() } }
                     }
-                    if needsDetail { TextField("Describe what happened", text: $detail, axis: .vertical) }
+                    if needsDetail { LabeledField("Describe what happened", text: $detail) }
                 }
             }
         }
@@ -116,9 +117,9 @@ struct ReportProblemForm: View {
                 printer: printer, summary: summary, details: details, takeOutOfService: stopUsing
             )
         } onDone: { onDone() } fields: {
-            Section {
-                TextField("What is wrong?", text: $summary, axis: .vertical)
-                TextField("More detail (optional)", text: $details, axis: .vertical)
+            TitledSection(footnote: "Your name is on the report. Up to 200 characters for the first line.") {
+                LabeledField("What is wrong?", text: $summary)
+                LabeledField("More detail (optional)", text: $details)
             }
             if !printer.outOfService {
                 TitledSection(

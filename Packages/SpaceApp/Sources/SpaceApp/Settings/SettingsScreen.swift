@@ -3,6 +3,8 @@ import SpaceUI
 import SwiftUI
 
 struct SettingsScreen: View {
+    /// Asks for sign-in once this sheet has gone, because the two cannot be on screen together.
+    let onSignIn: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var isSigningOut = false
@@ -52,12 +54,8 @@ struct SettingsScreen: View {
             TitledSection("Account") {
                 Text("You are not signed in.")
                 Button("Sign in") {
+                    onSignIn()
                     dismiss()
-                    Task {
-                        // The sign-in sheet needs this one to be gone first.
-                        try? await Task.sleep(for: .milliseconds(600))
-                        await model.signIn()
-                    }
                 }
             }
         }
@@ -77,9 +75,7 @@ struct NotificationsScreen: View {
         let notifications = model.notifications
         List {
             if notifications.isBlocked {
-                TitledSection(
-                    footnote: "This device checks for news from time to time, so a notification can arrive late. Event reminders are always on time."
-                ) {
+                Section {
                     Text(
                         "Notifications for this app are turned off in the Settings app. Nothing can be shown until they are on."
                     )
@@ -88,7 +84,9 @@ struct NotificationsScreen: View {
                     }
                 }
             }
-            Section {
+            TitledSection(
+                footnote: "This device checks for news from time to time, so a notification can arrive late. Event reminders are on time."
+            ) {
                 ForEach(NotificationCategory.allCases.filter(notifications.available.contains)) { category in
                     Toggle(isOn: Binding {
                         notifications.enabled.contains(category)

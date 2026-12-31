@@ -22,6 +22,7 @@ struct HomeContent: Sendable {
 struct HomeScreen: View {
     @Environment(AppModel.self) private var model
     @State private var isShowingSettings = false
+    @State private var wantsSignIn = false
 
     var body: some View {
         LoadedContent(model.home) { content in
@@ -55,7 +56,13 @@ struct HomeScreen: View {
                 Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
             }
         }
-        .sheet(isPresented: $isShowingSettings) { SettingsScreen() }
+        .sheet(isPresented: $isShowingSettings) {
+            guard wantsSignIn else { return }
+            wantsSignIn = false
+            Task { await model.signIn() }
+        } content: {
+            SettingsScreen { wantsSignIn = true }
+        }
         .id(model.isSignedIn)
     }
 }
@@ -63,20 +70,23 @@ struct HomeScreen: View {
 private struct CardRow: View {
     let card: HomeCard
     @Environment(AppModel.self) private var model
-    @ScaledMetric private var iconWidth = 28
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         Button {
             if let destination = card.destination { model.open(destination) }
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.large) {
-                Image(systemName: card.symbol).foregroundStyle(.tint).frame(width: iconWidth).accessibilityHidden(true)
+                // At the largest sizes the words need the width more than the decoration does.
+                if !textSize.isAccessibilitySize {
+                    Image(systemName: card.symbol).foregroundStyle(.tint).frame(width: 28).accessibilityHidden(true)
+                }
                 DetailRow(card.title, lines: [card.detail]) {
                     if card.urgency == .actionNeeded {
                         StatusLabel("Needs you now", symbol: "exclamationmark.triangle.fill", tone: .actionNeeded)
                     }
                 }
-                if card.destination != nil {
+                if card.destination != nil, !textSize.isAccessibilitySize {
                     Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(.quiet)
                         .accessibilityHidden(true)
                 }

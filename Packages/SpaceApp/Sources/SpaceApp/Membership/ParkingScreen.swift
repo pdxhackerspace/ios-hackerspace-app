@@ -60,7 +60,7 @@ struct ParkingScreen: View {
     }
 
     private func section(_ notice: ParkingNotice) -> some View {
-        TitledSection(footnote: "Up to 2 weeks from today.") {
+        Section {
             DetailRow(
                 notice.description ?? "Project",
                 lines: [
@@ -106,11 +106,11 @@ private struct PermitForm: View {
         } onDone: { onDone() } fields: {
             if notice == nil {
                 Section {
-                    TextField("What is the project?", text: $project)
-                    TextField("Where in the space is it?", text: $place)
+                    LabeledField("What is the project?", text: $project)
+                    LabeledField("Where in the space is it?", text: $place)
                 }
             }
-            Section {
+            TitledSection(footnote: "Up to 2 weeks from today.") {
                 DatePicker(
                     "Until", selection: $until,
                     in: Date() ... Date().addingTimeInterval(MemberService.longestPermit - 60),

@@ -1,0 +1,28 @@
+# See docs/releasing.md. Secrets come from the environment, never from this repository.
+default_platform(:ios)
+
+platform :ios do
+  desc 'Build one brand and upload it to TestFlight. BRAND chooses the brand.'
+  lane :beta do
+    brand = ENV.fetch('BRAND', 'pdxhackerspace')
+    team = ENV.fetch('DEVELOPMENT_TEAM')
+    key = app_store_connect_api_key(
+      key_id: ENV.fetch('ASC_KEY_ID'),
+      issuer_id: ENV.fetch('ASC_ISSUER_ID'),
+      key_filepath: File.expand_path(ENV.fetch('ASC_KEY_PATH')),
+      duration: 1200
+    )
+    root = File.expand_path('..', __dir__)
+    sh(File.join(root, 'scripts/generate.sh'), brand)
+    build_app(
+      project: File.join(root, 'MemberApp.xcodeproj'),
+      scheme: 'MemberApp',
+      export_method: 'app-store',
+      output_directory: File.join(root, 'build'),
+      xcargs: "-allowProvisioningUpdates DEVELOPMENT_TEAM=#{team} " \
+              "CURRENT_PROJECT_VERSION=#{ENV.fetch('BUILD_NUMBER', Time.now.utc.strftime('%Y%m%d%H%M'))}"
+    )
+    # Uploads only. Inviting testers and submitting for review stay manual.
+    upload_to_testflight(api_key: key, skip_waiting_for_build_processing: true, skip_submission: true)
+  end
+end

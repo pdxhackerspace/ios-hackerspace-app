@@ -4,7 +4,7 @@ An iOS/iPadOS app for hackerspace members. Its job is communication: tell member
 
 Built first for PDX Hackerspace, but white-labelled so another space can ship it by supplying names, URLs and branding.
 
-Status: main decisions made on 2026-12-31 (see [Decisions](#decisions)). Items still marked **(default)** are my assumption until you say otherwise; they are under [Still open](#still-open).
+See [Status](#status) for what is done and [Decisions](#decisions) for what was chosen and why.
 
 ---
 
@@ -23,7 +23,6 @@ Two things follow:
 1. **Sign-in to Authentik can be built now**, without touching the backends.
 2. **Turning that sign-in into API access is the main backend work**, and it is the same piece of work in all three apps. See [section 5](#5-authentication).
 
-Local toolchain: Xcode 27.3, Swift 6.4. Not installed: XcodeGen, SwiftLint, SwiftFormat, fastlane.
 
 ---
 
@@ -44,38 +43,18 @@ Local toolchain: Xcode 27.3, Swift 6.4. Not installed: XcodeGen, SwiftLint, Swif
 A thin app target over local Swift packages, so most code builds and tests without the simulator.
 
 ```text
-ios-hackerspace-app/
-  CLAUDE.md                     # short; points at .claude/rules/
-  .claude/rules/                # the rule files (section 8)
-  project.yml                   # XcodeGen: the .xcodeproj is generated, not committed
-  Config/
-    Base.xcconfig               # shared build settings
-    Brands/
-      pdxhackerspace/
-        Brand.xcconfig          # bundle id, display name, URL scheme, team id
-        space.json              # runtime config: URLs, OIDC, enabled features, links
-        Assets.xcassets         # icon, logo, accent colour
-        Strings.xcstrings       # wording overrides (optional)
-      example/                  # a fictional space: proves nothing is hard-coded
-  App/                          # @main, composition root, tab shell
-  Packages/
-    SpaceCore/                  # config model, feature registry, logging
-    SpaceAuth/                  # OIDC sign-in, token store, per-service credentials
-    SpaceNetworking/            # HTTP client, error model, pagination, caching
-    SpaceUI/                    # design tokens and the small set of shared components
-    Features/
-      Home/                     # "what do I need to know right now"
-      Membership/               # member-zone
-      Events/                   # event-manager
-      Printers/                 # prusa-print-history
-      Documents/
-      Controls/
-      Settings/
-  Tests/                        # per-package unit tests; one UI smoke test
-  docs/
-    setup-authentik.md
-    adding-a-brand.md
-    adding-a-service.md
+Config/Brands/<brand>/     Brand.xcconfig, space.json, Assets.xcassets
+Packages/SpaceKit/         no UI, tests run on a Mac
+  SpaceCore                config, dates in words, Home cards
+  SpaceNetworking          HTTP client, errors, cache
+  SpaceAuth                tokens, refresh, Keychain
+  SpaceServices            one client per backend, notification rules, sample backend
+Packages/SpaceApp/         iOS only
+  SpaceUI                  shared components
+  SpaceSignIn              AppAuth
+  SpaceApp                 screens, one folder per feature
+App/, Widgets/, UITests/   thin targets
+docs/                      setup guides, API requests, pinned API contracts
 ```
 
 ### 3.2 White-labelling
@@ -85,24 +64,8 @@ Two layers:
 - **Build-time (`Brand.xcconfig`, assets):** things Apple fixes at build: bundle identifier, display name, icon, URL scheme, signing team. One scheme per brand; `BRAND=pdxhackerspace` selects it.
 - **Runtime (`space.json`):** everything else. Bundled in the app, and shaped so it could later be fetched from a well-known URL without a code change.
 
-```json
-{
-  "space": { "name": "PDX Hackerspace", "shortName": "PDX Hackerspace", "supportURL": "https://…" },
-  "identity": {
-    "issuer": "https://auth.example.org/application/o/member-app/",
-    "clientID": "…",
-    "redirectURI": "org.example.memberapp:/oauth/callback",
-    "scopes": ["openid", "profile", "email", "offline_access"]
-  },
-  "services": {
-    "membership": { "kind": "member-zone", "baseURL": "https://members.example.org" },
-    "events":     { "kind": "event-manager", "baseURL": "https://events.example.org" },
-    "printers":   { "kind": "prusa-print-history", "baseURL": "https://printers.example.org" }
-  },
-  "features": ["home", "membership", "events", "printers", "documents", "controls"],
-  "links": [ { "title": "Wiki", "url": "https://…" } ]
-}
-```
+See `Config/Brands/pdxhackerspace/space.json` for a real one. Each service lists its **capabilities**: what
+the deployed backend really supports. A feature appears only when its capability is there.
 
 Rules that keep it honest:
 
@@ -187,7 +150,7 @@ OIDC Authorization Code flow with PKCE, as a public client, in the system browse
 - PKCE (S256), `state` and `nonce` checked. No client secret anywhere in the app.
 - Tokens in the Keychain, `AfterFirstUnlockThisDeviceOnly`, not synced to iCloud.
 - Refresh is serialised through one actor so concurrent requests cannot race a refresh-token rotation.
-- Sign-out revokes the refresh token, calls the end-session endpoint, and wipes Keychain and cache.
+- The browser session is ephemeral, so there is no browser session left to end. Sign-out revokes the refresh token and wipes Keychain, cache, saved documents and reminders.
 - If refresh fails, the member sees one calm "Please sign in again" screen, not a stack of errors.
 
 ### 5.2 From sign-in to API access (needs backend work; design only for now)
@@ -231,7 +194,7 @@ Goes into `.claude/rules/api-integration.md`.
 - ISO 8601 UTC timestamps, integer IDs, `page`/`per_page` with totals, `GET /api/v1/me`.
 - A machine-readable spec served by the app itself.
 - Each resource carries an `actions` object describing what the caller may do.
-- Any API change this app needs is proposed as an issue or PR on that backend's repo, with the spec updated in the same change. The app never depends on unmerged behaviour, and never scrapes HTML.
+- Any API change this app needs is written up in `docs/api-requests/`, for that backend's own development. The app never depends on unmerged behaviour, and never scrapes HTML.
 
 ---
 
@@ -274,50 +237,26 @@ Kept short so they are actually read. `CLAUDE.md` is an index plus the commands;
 
 ---
 
-## 9. Phases
+## Status
 
-**Phase 0: foundations** (no backend changes needed)
-1. `git init`, `.gitignore`, licence (MIT, matching the backends **(default)**).
-2. Write the rule files and docs in section 8.
-3. Install XcodeGen, SwiftLint, SwiftFormat; write `project.yml`, xcconfigs, and the `pdxhackerspace` and `example` brands.
-4. Create the packages with empty public surfaces; app builds and launches to a branded shell.
-5. CI workflow: generate, lint, build both brands, test.
+As of 2026-12-31.
 
-**Phase 1: basic app with Authentik sign-in** (the first thing you can hold)
-1. I draft an Authentik blueprint (`docs/authentik-blueprint.yaml`) for the provider and application; you apply it to the staging Authentik and give me the issuer URL and client ID.
-2. `SpaceCore`: load and validate `space.json`; feature registry.
-3. `SpaceAuth`: discovery, PKCE sign-in, Keychain store, refresh actor, sign-out.
-4. `SpaceUI`: tokens (spacing, type, colour), and the first components: status card, primary button, empty/error/loading states.
-5. Screens: Home, usable signed out (public placeholder cards, "how to join", a clear "Sign in" action) and signed in (the member's name from the ID token, member placeholder cards); Settings (account, sign in/out, environment, licences).
-6. Tests: config decoding, token refresh logic with a fake server, UI smoke test.
-7. Run it in the simulator, sign in against real Authentik, check every screen with VoiceOver, largest Dynamic Type, Dark Mode and Reduce Motion.
+| Phase | State |
+| --- | --- |
+| 0. Foundations | Done |
+| 1. App with Authentik sign-in | App side done and tested against a fake server. **Not yet tried against Authentik**: the blueprint has to be applied first |
+| 2. Read-only information | Public events are live. Printers, membership and documents are built and run on sample data; they wait for backend work |
+| 3. Notifications | Event reminders work. Prints and announcements are built and wait for the backends. Push registration is written but untested: there is no server for it yet |
+| 4. Actions and communication | Built on sample data: claim, clear, report a problem, book a place, parking, messages. Slack links need the workspace address. Remote control is left for later |
+| 5. Polish and release | Next-event widget, print on the Lock Screen, iPad, release scripts, draft listing. TestFlight and the store need the Apple account |
 
-*Done when:* a guest can open the app and see the public shell without signing in; a member can sign in through Authentik, see their name, relaunch and still be signed in, and sign out; and the `example` brand builds with no PDX strings in it.
+## What unlocks the rest
 
-**Phase 2: read-only information** (starts the backend work)
-- Implement Authentik-token acceptance (5.2) in the backends.
-- Guests: public events and how to join, with no sign-in.
-- Printers first (API is nearly complete): printer status, my prints, Home card.
-- Events: upcoming, mine, detail. Needs per-user access on event-manager.
-- Membership: status, billing state, trainings. Needs new member-zone endpoints.
-- Documents: Member Zone documents (list and open in Quick Look, offline copies of pinned ones) and wiki pages (curated links from `space.json`, opened in an in-app browser sheet).
-
-**Phase 3: notifications**
-- Member Zone is the hub: it registers devices, holds the APNs key, and sends every push; the other backends ask it to send. Its existing notification preferences and opt-outs apply.
-- Categories: membership and billing, my prints, events I care about, space announcements. All off until chosen.
-- Until then: background refresh plus local notifications for things the app can compute itself (an event starting soon).
-
-**Phase 4: actions and communication**
-- Claim / clear prints, report a printer problem, RSVP, parking notices.
-- Space announcements (one-way, from Member Zone).
-- Contact a person about a specific thing (a trainer, an event host, the board) through Member Zone messages.
-- Links into Slack: open the right channel or person. No chat inside the app.
-- Controls: stays an empty pluggable module until we know what to control. When it is used, each action sits behind an explicit confirmation and a server-granted permission.
-
-**Phase 5: polish and release**
-- Widgets and Live Activities for a running print; iPad layouts; App Store listing; TestFlight to members; a real second brand as a trial.
-
----
+1. Apply `docs/authentik-blueprint.yaml` ([guide](docs/setup-authentik.md)). Then sign-in can be tried for real.
+2. Token acceptance in each backend ([how](docs/api-requests/README.md)). prusa-print-history first: that one change
+   turns on every printer feature.
+3. The new member-zone endpoints, one capability at a time.
+4. App Store Connect record, API key, and a real icon ([guide](docs/releasing.md)).
 
 ## Decisions
 
@@ -334,14 +273,13 @@ Made 2026-12-31.
 | Documents | Member Zone documents and a wiki |
 | Audience | Guests too: public events and how to join without signing in; member features after sign-in |
 | Minimum OS | iOS/iPadOS 18 |
+| Apple account | The maintainer's to start. Bundle ID `org.pdxhackerspace.memberapp` |
+| Repository | Under `pdxhackerspace` on GitHub, public, MIT |
+| Backend changes | Documented in `docs/api-requests/`, made in those projects |
 
 ## Still open
 
-None of these block Phase 0. Defaults in brackets.
-
-1. **Apple developer account.** A PDX Hackerspace organisation account, or yours to start? Bundle identifier prefix? [`org.pdxhackerspace.memberapp`]
-2. **Repository.** Under `pdxhackerspace` on GitHub, public, MIT? [yes]
-3. **Staging URLs.** The staging Authentik host, and whether the three backends have staging instances too. Needed for Phase 1.
-4. **Wiki.** Its URL and whether it needs sign-in, to decide between plain links and something richer.
-5. **Android.** Any expectation of it later? It would not change this plan.
-6. **Remote control.** What to control, and what it sits behind, when you know.
+- **Staging hosts.** The app points at production until they exist. Add `space.staging.json` then.
+- **Slack.** Workspace address and useful channels, for the links.
+- **Remote control.** What to control, and through what.
+- **Android.** Wanted later. The API contracts, `space.json` and `docs/` are written so both apps can share them.

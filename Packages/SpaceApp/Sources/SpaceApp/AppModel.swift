@@ -37,6 +37,7 @@ public final class AppModel {
     /// True after the identity provider ended the session, until the member responds.
     var sessionEnded = false
 
+    private static let deviceKey = "pushDevice"
     private let transport: any HTTPTransport
     private let store: any SessionStore
     private let cache: ResponseCache?
@@ -88,7 +89,10 @@ public final class AppModel {
     }
 
     func signOut() async {
-        if config.supportsMember(.push) { try? await member(service: MemberService.self)?.forgetDevice() }
+        if let device = UserDefaults.standard.string(forKey: Self.deviceKey) {
+            try? await member(service: MemberService.self)?.forgetDevice(token: device)
+            UserDefaults.standard.removeObject(forKey: Self.deviceKey)
+        }
         await tokens?.signOut()
         await forgetMember()
     }
@@ -216,7 +220,12 @@ public final class AppModel {
         #else
             let sandbox = false
         #endif
-        try? await member(service: MemberService.self)?.registerDevice(token: token, sandbox: sandbox)
+        let text = token.map { String(format: "%02x", $0) }.joined()
+        guard let service = member(service: MemberService.self),
+              await (try? service.registerDevice(token: text, sandbox: sandbox)) != nil
+        else { return }
+        // Kept so that signing out can stop pushes to this device.
+        UserDefaults.standard.set(text, forKey: Self.deviceKey)
     }
 }
 

@@ -1,32 +1,30 @@
 import XCTest
 
-/// Runs on the example brand, which uses sample data, and on real brands signed out.
+/// What every test needs. Runs on the example brand, which uses sample data, and on real brands signed out.
 @MainActor
-final class MemberAppUITests: XCTestCase {
-    private let app = XCUIApplication()
+class AppTestCase: XCTestCase {
+    let app = XCUIApplication()
 
     override func setUp() async throws {
         continueAfterFailure = false
         app.launch()
     }
 
-    private var isSample: Bool { Bundle(for: Self.self).bundleIdentifier?.hasPrefix("org.example.") == true }
+    var isSample: Bool { Bundle(for: Self.self).bundleIdentifier?.hasPrefix("org.example.") == true }
 
-    private func signIn() throws {
+    func signIn() throws {
         try XCTSkipUnless(isSample, "Only the example brand can sign in without a server")
-        let button = app.buttons["Sign in"].firstMatch
-        for _ in 0 ..< 6 where !(button.exists && button.isHittable) { app.swipeUp() }
-        button.tap()
+        reach(app.buttons["Sign in"].firstMatch).tap()
         XCTAssertTrue(app.staticTexts["What to know"].waitForExistence(timeout: 5))
     }
 
-    private func openTab(_ name: String) {
+    func openTab(_ name: String) {
         app.buttons[name].firstMatch.tap()
         XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5))
     }
 
     /// Saves a picture for review, then lists every problem the system audit finds.
-    private func audit(_ name: String) throws {
+    func audit(_ name: String) throws {
         let picture = XCTAttachment(screenshot: app.screenshot())
         picture.name = name
         picture.lifetime = .keepAlways
@@ -35,9 +33,13 @@ final class MemberAppUITests: XCTestCase {
         try app.performAccessibilityAudit(
             for: [.contrast, .elementDetection, .hitRegion, .sufficientElementDescription, .trait]
         ) { issue in
-            // Skip what the system draws, and rows that are scrolled away or half covered by the tab bar.
-            guard let element = issue.element, element.exists, element.isHittable else { return true }
-            let bars = [self.app.navigationBars.firstMatch, self.app.tabBars.firstMatch].filter(\.exists).map(\.frame)
+            // Skip what the system draws, disabled buttons, and rows that are scrolled away or half covered by a bar
+            // or the keyboard.
+            guard let element = issue.element, element.exists, element.isHittable, element.isEnabled
+            else { return true }
+            let bars = [
+                self.app.navigationBars.firstMatch, self.app.tabBars.firstMatch, self.app.keyboards.firstMatch,
+            ].filter(\.exists).map(\.frame)
             if bars.contains(where: { $0.intersects(element.frame) }) { return true }
             problems.append("\(issue.compactDescription): \(element.label)")
             return true
@@ -45,6 +47,27 @@ final class MemberAppUITests: XCTestCase {
         XCTAssertEqual(problems, [], name)
     }
 
+    func wait(for element: XCUIElement, value: String) -> Bool {
+        let expected = expectation(for: NSPredicate(format: "value == %@", value), evaluatedWith: element)
+        return XCTWaiter().wait(for: [expected], timeout: 5) == .completed
+    }
+
+    /// A field that can grow is a text view to the system, and one that cannot is a text field.
+    func field(_ label: String) -> XCUIElement {
+        let types = [XCUIElement.ElementType.textField, .textView].map { NSNumber(value: $0.rawValue) }
+        return app.descendants(matching: .any)
+            .matching(NSPredicate(format: "elementType IN %@ AND label == %@", types, label)).firstMatch
+    }
+
+    /// Scrolls until something can be tapped.
+    func reach(_ element: XCUIElement) -> XCUIElement {
+        for _ in 0 ..< 6 where !(element.exists && element.isHittable) { app.swipeUp() }
+        return element
+    }
+}
+
+@MainActor
+final class BrowsingTests: AppTestCase {
     func testAGuestSeesThePublicAppAndTheSignInButton() throws {
         XCTAssertTrue(app.buttons["Sign in"].firstMatch.waitForExistence(timeout: 15))
         XCTAssertTrue(app.buttons["Events"].firstMatch.exists)
@@ -67,27 +90,6 @@ final class MemberAppUITests: XCTestCase {
         }
     }
 
-    func testClaimAPrint() throws {
-        try signIn()
-        openTab("Printers")
-        app.staticTexts["Fast printer"].firstMatch.tap()
-        app.buttons["Claim this print"].tap()
-        app.buttons["Claim it"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["This print is now yours."].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Claim this print"].exists)
-        try audit("Printer")
-    }
-
-    func testBookAPlace() throws {
-        try signIn()
-        openTab("Events")
-        app.staticTexts["Laser cutter training"].firstMatch.tap()
-        app.buttons["Book a place"].tap()
-        XCTAssertTrue(app.staticTexts["Your place is booked."].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Give up my place"].waitForExistence(timeout: 5))
-        try audit("Event")
-    }
-
     func testReadAMessage() throws {
         try signIn()
         openTab("Membership")
@@ -106,6 +108,104 @@ final class MemberAppUITests: XCTestCase {
         app.buttons.matching(identifier: "Sign out").allElementsBoundByIndex.last?.tap()
         XCTAssertTrue(app.staticTexts["Coming up"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Printers"].exists)
+    }
+}
+
+@MainActor
+final class ActionTests: AppTestCase {
+    func testClaimAPrint() throws {
+        try signIn()
+        openTab("Printers")
+        app.staticTexts["Fast printer"].firstMatch.tap()
+        reach(app.buttons["Claim this print"]).tap()
+        app.buttons["Claim it"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["This print is now yours."].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Claim this print"].exists)
+        try audit("Printer")
+    }
+
+    func testBookAPlace() throws {
+        try signIn()
+        openTab("Events")
+        app.staticTexts["Laser cutter training"].firstMatch.tap()
+        app.buttons["Book a place"].tap()
+        XCTAssertTrue(app.staticTexts["Your place is booked."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Give up my place"].waitForExistence(timeout: 5))
+        try audit("Event")
+    }
+
+    func testClearAFailedPrint() throws {
+        try signIn()
+        openTab("Printers")
+        app.staticTexts["Fast printer"].firstMatch.tap()
+        reach(app.buttons["Clear this print"]).tap()
+        let send = app.buttons["Clear it"]
+        XCTAssertTrue(send.waitForExistence(timeout: 5))
+        XCTAssertFalse(send.isEnabled)
+        app.buttons["No, it failed"].tap()
+        reach(app.buttons["Spaghetti"]).tap()
+        app.swipeUp()
+        try audit("Clear a print")
+        reach(send).tap()
+        XCTAssertTrue(app.staticTexts["The print is cleared."].waitForExistence(timeout: 5))
+    }
+}
+
+@MainActor
+final class WritingTests: AppTestCase {
+    func testGetAParkingPermit() throws {
+        try signIn()
+        openTab("Membership")
+        app.buttons["Project parking"].firstMatch.tap()
+        reach(app.buttons["Get a parking permit"]).tap()
+        field("What is the project?").tap()
+        app.typeText("Kayak")
+        field("Where in the space is it?").tap()
+        app.typeText("Yard")
+        try audit("Parking permit")
+        reach(app.buttons["Get permit"]).tap()
+        XCTAssertTrue(app.staticTexts["Your permit is ready."].waitForExistence(timeout: 5))
+        try audit("Project parking")
+    }
+
+    func testWriteAMessage() throws {
+        try signIn()
+        openTab("Membership")
+        app.buttons["Messages"].firstMatch.tap()
+        app.buttons["Write a message"].firstMatch.tap()
+        let board = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'The board'"))
+            .firstMatch
+        XCTAssertTrue(board.waitForExistence(timeout: 5))
+        board.tap()
+        reach(field("What is it about?")).tap()
+        app.typeText("Keys")
+        reach(field("Message")).tap()
+        app.typeText("My key does not open the side door.")
+        try audit("Write a message")
+        reach(app.buttons["Send message"]).tap()
+        XCTAssertTrue(app.staticTexts["Your message was sent."].waitForExistence(timeout: 5))
+    }
+
+    func testAskForAReminder() throws {
+        try signIn()
+        openTab("Events")
+        app.staticTexts["Electronics night"].firstMatch.tap()
+        let toggle = app.switches["Remind me 1 hour before"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        // An earlier run on this simulator may have left the reminder on.
+        if reach(toggle).value as? String == "1" {
+            toggle.switches.firstMatch.tap()
+            XCTAssertTrue(wait(for: toggle, value: "0"))
+        }
+        toggle.switches.firstMatch.tap()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
+        if allow.waitForExistence(timeout: 5) { allow.tap() }
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertTrue(wait(for: toggle, value: "1"))
+        try audit("Reminder")
+        // Sample events move with the clock, so a reminder left on would announce a new time during another test.
+        toggle.switches.firstMatch.tap()
+        XCTAssertTrue(wait(for: toggle, value: "0"))
     }
 
     /// At the largest text size every screen must still work. The pictures are for a person to check.

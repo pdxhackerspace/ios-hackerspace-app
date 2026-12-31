@@ -80,7 +80,7 @@ private struct ReplyForm: View {
         ) {
             try await module.service.reply(to: message, body: text)
         } onDone: { onDone() } fields: {
-            Section { TextField("Your reply", text: $text, axis: .vertical).lineLimit(5...) }
+            Section { LabeledField("Your reply", text: $text, lines: 5) }
         }
     }
 }
@@ -112,22 +112,37 @@ private struct NewMessageForm: View {
         } onDone: { onDone() } fields: {
             TitledSection("Who is it for?") {
                 if let list = contacts.value {
-                    Picker("Who is it for?", selection: $contact) {
-                        ForEach(list) { item in
-                            DetailRow(item.title, lines: [item.detail]).tag(Contact?.some(item))
-                        }
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
+                    ForEach(list) { item in ContactChoice(item: item, choice: $contact) }
                 } else if let error = contacts.error {
                     ProblemView(error) { Task { await contacts.load() } }
                 }
             }
             TitledSection("Your message") {
-                TextField("What is it about?", text: $subject)
-                TextField("Message", text: $text, axis: .vertical).lineLimit(5...)
+                LabeledField("What is it about?", text: $subject)
+                LabeledField("Message", text: $text, lines: 5)
             }
         }
         .task { await contacts.load() }
+    }
+}
+
+/// One row of a single choice. A picker drops the labels of rows that hold more than plain text.
+private struct ContactChoice: View {
+    let item: Contact
+    @Binding var choice: Contact?
+
+    var body: some View {
+        Button { choice = item } label: {
+            HStack {
+                DetailRow(item.title, lines: [item.detail])
+                Image(systemName: "checkmark")
+                    .foregroundStyle(.tint)
+                    .opacity(choice == item ? 1 : 0)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(choice == item ? .isSelected : [])
     }
 }

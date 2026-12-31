@@ -95,6 +95,8 @@ public struct DetailRow<Status: View>: View {
 
 /// The one prominent action on a screen.
 public struct PrimaryButton: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isEnabled) private var isEnabled
     private let title: String
     private let isWorking: Bool
     private let action: () -> Void
@@ -108,11 +110,40 @@ public struct PrimaryButton: View {
     public var body: some View {
         Button(action: action) {
             // The title keeps its place so the button does not change size while working.
-            Text(title).font(.headline).frame(maxWidth: .infinity, minHeight: 32)
+            Text(title).font(.headline).foregroundStyle(titleStyle).frame(maxWidth: .infinity, minHeight: 32)
         }
         .buttonStyle(.borderedProminent)
         .disabled(isWorking)
         .accessibilityValue(isWorking ? "Working" : "")
+    }
+
+    /// The accent colour is light in Dark Mode, so the system's white title would be unreadable on it.
+    private var titleStyle: AnyShapeStyle {
+        guard isEnabled, !isWorking else { return AnyShapeStyle(.secondary) }
+        return AnyShapeStyle(colorScheme == .dark ? Color.black : Color.white)
+    }
+}
+
+/// A text field whose question stays visible after typing, so nobody has to remember it.
+public struct LabeledField: View {
+    private let label: String
+    private let lines: Int
+    @Binding private var text: String
+
+    public init(_ label: String, text: Binding<String>, lines: Int = 1) {
+        self.label = label
+        self.lines = lines
+        _text = text
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            Text(label).font(.subheadline).foregroundStyle(.quiet).accessibilityHidden(true)
+            TextField("", text: $text, axis: .vertical)
+                .lineLimit(lines...)
+                .frame(minHeight: 32)
+                .accessibilityLabel(label)
+        }
     }
 }
 

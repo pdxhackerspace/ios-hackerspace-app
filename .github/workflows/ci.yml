@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Lint and package tests
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install swiftlint swiftformat
+      - run: scripts/lint.sh
+      - run: scripts/test.sh
+
+  app:
+    name: App (${{ matrix.brand }}, ${{ matrix.appearance }})
+    runs-on: xcode-27
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { brand: example, appearance: light }
+          - { brand: example, appearance: dark }
+          - { brand: pdxhackerspace, appearance: build only }
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen
+      # The example brand runs every test on sample data.
+      - if: matrix.brand == 'example'
+        run: scripts/test-ui.sh example
+        env:
+          APPEARANCE: ${{ matrix.appearance }}
+      # Real brands are only built, so that CI does not depend on a space's live servers.
+      - if: matrix.brand != 'example'
+        run: |
+          scripts/generate.sh ${{ matrix.brand }}
+          xcodebuild build -quiet -project MemberApp.xcodeproj -scheme MemberApp \
+            -configuration Release -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO

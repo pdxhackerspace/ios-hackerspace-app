@@ -197,15 +197,15 @@ public struct MemberService: Sendable {
 
     // MARK: Push
 
-    public func registerDevice(token: Data, sandbox: Bool) async throws {
-        let hex = token.map { String(format: "%02x", $0) }.joined()
+    /// `token` is the device token as hexadecimal text.
+    public func registerDevice(token: String, sandbox: Bool) async throws {
         try await client.send(.post, "/api/v1/me/devices", body: DeviceBody(
-            token: hex, platform: "ios", environment: sandbox ? "sandbox" : "production"
+            token: token, platform: "ios", environment: sandbox ? "sandbox" : "production"
         ))
     }
 
-    public func forgetDevice() async throws {
-        try await client.send(.delete, "/api/v1/me/devices/current")
+    public func forgetDevice(token: String) async throws {
+        try await client.send(.delete, "/api/v1/me/devices", body: ["token": token])
     }
 
     private func one<Value: Decodable & Sendable>(_ path: String) async throws -> Value {
