@@ -1,0 +1,93 @@
+{
+  "now": "@+0",
+  "timezone": "America/Los_Angeles",
+  "count": 4,
+  "more": false,
+  "occurrences": [
+    {
+      "id": 1001,
+      "event_id": 1,
+      "title": "Open House",
+      "kind": "event",
+      "starts_at": "@+1500",
+      "ends_at": "@+1680",
+      "status": "scheduled",
+      "status_text": null,
+      "location": "Main room",
+      "open_to": "public",
+      "hosts": [
+        "Sam",
+        "Jo"
+      ],
+      "recurrence_text": null,
+      "rsvp": null,
+      "description": "Come and look around, meet people, and ask about joining.\n\nNo need to book.",
+      "url": "https://events.example.org/occurrences/open-house"
+    },
+    {
+      "id": 1002,
+      "event_id": 2,
+      "title": "Laser cutter training",
+      "kind": "training",
+      "starts_at": "@+4380",
+      "ends_at": "@+4500",
+      "status": "scheduled",
+      "status_text": null,
+      "location": "Laser room",
+      "open_to": "members",
+      "hosts": [
+        "Sam"
+      ],
+      "recurrence_text": null,
+      "rsvp": {
+        "enabled": true,
+        "requirement": "required",
+        "capacity": 6,
+        "spots_left": 2,
+        "mine": null,
+        "can_rsvp": true,
+        "can_cancel": false
+      },
+      "description": "How to use the laser cutter safely. Bring a design if you have one.",
+      "url": "https://events.example.org/occurrences/laser-cutter-training"
+    },
+    {
+      "id": 1003,
+      "event_id": 3,
+      "title": "Electronics night",
+      "kind": "event",
+      "starts_at": "@+7230",
+      "ends_at": "@+7380",
+      "status": "scheduled",
+      "status_text": null,
+      "location": "Electronics lab",
+      "open_to": "public",
+      "hosts": [
+        "Ari"
+      ],
+      "recurrence_text": null,
+      "rsvp": null,
+      "description": "Bring something to fix or build. Tools and basic parts are provided.",
+      "url": "https://events.example.org/occurrences/electronics-night"
+    },
+    {
+      "id": 1004,
+      "event_id": 4,
+      "title": "Board meeting",
+      "kind": "event",
+      "starts_at": "@+12960",
+      "ends_at": "@+13020",
+      "status": "cancelled",
+      "status_text": "Not enough people can attend.",
+      "location": "Main room",
+      "open_to": "members",
+      "hosts": [
+        "Jo"
+      ],
+      "recurrence_text": "Every month",
+      "rsvp": null,
+      "description": "Monthly meeting. Everyone is welcome to listen.",
+      "url": "https://events.example.org/occurrences/board-meeting"
+    }
+  ]
+}

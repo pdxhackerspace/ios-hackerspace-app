@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "title": "Laser cutter safety sheet",
+      "topics": [
+        "Laser cutter"
+      ],
+      "filename": "laser-safety.pdf",
+      "content_type": "application/pdf",
+      "byte_size": 120400,
+      "download_path": "/api/v1/documents/1/download",
+      "updated_at": "2026-10-01T17:00:00Z"
+    },
+    {
+      "id": 2,
+      "title": "Table saw checklist",
+      "topics": [
+        "Woodshop"
+      ],
+      "filename": "table-saw.pdf",
+      "content_type": "application/pdf",
+      "byte_size": 88000,
+      "download_path": "/api/v1/documents/2/download",
+      "updated_at": "2026-08-12T17:00:00Z"
+    }
+  ]
+}

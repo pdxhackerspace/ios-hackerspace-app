@@ -1,0 +1,19 @@
+{
+  "data": [
+    {
+      "id": "topic:4",
+      "title": "Laser cutter trainers",
+      "detail": "Questions about the laser cutter, or asking for training"
+    },
+    {
+      "id": "topic:2",
+      "title": "Woodshop trainers",
+      "detail": "Questions about woodshop tools, or asking for training"
+    },
+    {
+      "id": "board",
+      "title": "The board",
+      "detail": "Membership, money, or a problem with a person"
+    }
+  ]
+}

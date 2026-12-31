@@ -1,0 +1,34 @@
+{
+  "jobs": [
+    {
+      "id": 401,
+      "status": "finished",
+      "filename": "vase.gcode",
+      "private": false,
+      "progress_percent": 100.0,
+      "started_at": "@-3000",
+      "ended_at": "@-2800",
+      "estimated_finish_at": null,
+      "claimed": true,
+      "owner": {
+        "id": 7,
+        "display_name": "Sample Member",
+        "username": "sample"
+      },
+      "clearance": {
+        "cleared_at": "@-2700",
+        "outcome": "success"
+      },
+      "actions": {
+        "can_claim": false,
+        "can_release_claim": false,
+        "can_clear": false,
+        "can_undo_clear": false
+      },
+      "printer": {
+        "id": 3,
+        "name": "Small printer"
+      }
+    }
+  ]
+}

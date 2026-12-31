@@ -1,0 +1,17 @@
+// Shared by every brand. Brand.xcconfig includes this file, then sets its own values.
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+IPHONEOS_DEPLOYMENT_TARGET = 18.0
+TARGETED_DEVICE_FAMILY = 1,2
+SWIFT_VERSION = 6.0
+SWIFT_STRICT_CONCURRENCY = complete
+CODE_SIGN_STYLE = Automatic
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO
+
+// Which config file in the brand folder the app reads, without ".json".
+SPACE_CONFIG = space
+
+// Set to a brand's entitlements file when its backend can send push notifications.
+APP_ENTITLEMENTS =

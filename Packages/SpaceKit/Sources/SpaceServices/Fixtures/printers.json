@@ -1,0 +1,108 @@
+{
+  "printers": [
+    {
+      "id": 1,
+      "name": "Big printer",
+      "model": "XL 5-tool",
+      "location": "Print area",
+      "status": "printing",
+      "out_of_service": false,
+      "required_training": [
+        "3D printers"
+      ],
+      "enforces_claims": true,
+      "enforces_filament_types": false,
+      "job": {
+        "id": 415,
+        "status": "printing",
+        "filename": "lamp-shade.gcode",
+        "private": false,
+        "progress_percent": 62.0,
+        "started_at": "@-130",
+        "ended_at": null,
+        "estimated_finish_at": "@+80",
+        "claimed": true,
+        "owner": {
+          "id": 7,
+          "display_name": "Sample Member",
+          "username": "sample"
+        },
+        "clearance": null,
+        "actions": {
+          "can_claim": false,
+          "can_release_claim": true,
+          "can_clear": true,
+          "can_undo_clear": false
+        },
+        "printer": {
+          "id": 1,
+          "name": "Big printer"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Fast printer",
+      "model": "MK4",
+      "location": "Print area",
+      "status": "finished",
+      "out_of_service": false,
+      "required_training": [
+        "3D printers"
+      ],
+      "enforces_claims": true,
+      "enforces_filament_types": false,
+      "job": {
+        "id": 416,
+        "status": "finished",
+        "filename": "bracket.gcode",
+        "private": false,
+        "progress_percent": 100.0,
+        "started_at": "@-200",
+        "ended_at": "@-20",
+        "estimated_finish_at": null,
+        "claimed": false,
+        "owner": null,
+        "clearance": null,
+        "actions": {
+          "can_claim": true,
+          "can_release_claim": false,
+          "can_clear": true,
+          "can_undo_clear": false
+        },
+        "printer": {
+          "id": 2,
+          "name": "Fast printer"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Small printer",
+      "model": "MINI+",
+      "location": "Print area",
+      "status": "idle",
+      "out_of_service": false,
+      "required_training": [
+        "3D printers"
+      ],
+      "enforces_claims": true,
+      "enforces_filament_types": false,
+      "job": null
+    },
+    {
+      "id": 4,
+      "name": "Old printer",
+      "model": "MK3S",
+      "location": "Print area",
+      "status": "offline",
+      "out_of_service": true,
+      "required_training": [
+        "3D printers"
+      ],
+      "enforces_claims": true,
+      "enforces_filament_types": false,
+      "job": null
+    }
+  ]
+}

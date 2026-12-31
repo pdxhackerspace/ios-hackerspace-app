@@ -1,0 +1,26 @@
+{
+  "data": [
+    {
+      "id": 71,
+      "subject": "Laser cutter training",
+      "body": "Hello,\n\nYou asked about laser cutter training. There is a class this week with 2 places left. You can book it under Events.\n\nSam",
+      "sender": {
+        "id": 12,
+        "name": "Sam"
+      },
+      "sent_at": "@-300",
+      "read_at": null
+    },
+    {
+      "id": 64,
+      "subject": "Welcome",
+      "body": "Welcome to the space. Your key works from today.",
+      "sender": {
+        "id": 3,
+        "name": "Jo"
+      },
+      "sent_at": "@-43200",
+      "read_at": "@-41760"
+    }
+  ]
+}

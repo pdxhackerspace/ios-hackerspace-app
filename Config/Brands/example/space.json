@@ -1,0 +1,39 @@
+{
+  "space": {
+    "name": "Example Space",
+    "about": "A made-up hackerspace. Everything in this app is sample data.",
+    "joinText": "Come to an open house for a tour. Open houses are listed under Events.",
+    "joinURL": "https://example.org/join",
+    "supportURL": "https://example.org/help"
+  },
+  "environment": "sample data",
+  "sampleData": true,
+  "identity": {
+    "issuer": "https://auth.example.org/application/o/member-app/",
+    "clientID": "hackerspace-member-app",
+    "redirectURI": "org.example.memberapp:/oauth/callback",
+    "scopes": ["openid", "profile", "email", "offline_access"]
+  },
+  "services": {
+    "membership": {
+      "kind": "member-zone",
+      "baseURL": "https://members.example.org",
+      "capabilities": ["member-tokens", "membership", "parking", "documents", "announcements", "messages"]
+    },
+    "events": {
+      "kind": "event-manager",
+      "baseURL": "https://events.example.org",
+      "capabilities": ["public-events", "member-tokens", "rsvp"]
+    },
+    "printers": {
+      "kind": "prusa-print-history",
+      "baseURL": "https://printers.example.org",
+      "capabilities": ["member-tokens"]
+    }
+  },
+  "features": ["events", "printers", "documents", "membership", "controls"],
+  "links": [
+    { "title": "Wiki", "detail": "Guides to tools, rooms and how things work", "url": "https://wiki.example.org/", "place": "documents" },
+    { "title": "Slack", "detail": "Opens the Slack app if you have it", "url": "https://example.slack.com/", "place": "web", "membersOnly": true, "external": true }
+  ]
+}

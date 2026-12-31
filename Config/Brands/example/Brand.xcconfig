@@ -1,0 +1,8 @@
+#include "../../Base.xcconfig"
+
+BRAND_BUNDLE_ID = org.example.memberapp
+BRAND_DISPLAY_NAME = Example Space
+BRAND_URL_SCHEME = org.example.memberapp
+
+// Per-developer overrides, such as DEVELOPMENT_TEAM. Not committed.
+#include? "../../../Local.xcconfig"

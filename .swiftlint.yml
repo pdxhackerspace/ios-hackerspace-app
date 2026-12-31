@@ -1,0 +1,8 @@
+included: [App, Widgets, UITests, Packages]
+excluded: ["**/.build"]
+disabled_rules: [trailing_comma, opening_brace, identifier_name, todo, nesting, large_tuple, optional_data_string_conversion]
+opt_in_rules: [force_unwrapping, empty_count, first_where, sorted_first_last, accessibility_label_for_image]
+# SwiftFormat wraps code at 120. This allows for sentences that members read.
+line_length: { warning: 160, ignores_urls: true }
+type_body_length: { warning: 300 }
+function_body_length: { warning: 60 }

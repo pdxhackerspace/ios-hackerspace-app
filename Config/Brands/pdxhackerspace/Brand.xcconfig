@@ -1,0 +1,8 @@
+#include "../../Base.xcconfig"
+
+BRAND_BUNDLE_ID = org.pdxhackerspace.memberapp
+BRAND_DISPLAY_NAME = PDX Hackerspace
+BRAND_URL_SCHEME = org.pdxhackerspace.memberapp
+
+// Per-developer overrides, such as DEVELOPMENT_TEAM. Not committed.
+#include? "../../../Local.xcconfig"

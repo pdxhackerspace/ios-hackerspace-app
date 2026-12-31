@@ -1,0 +1,16 @@
+{
+  "data": [
+    {
+      "id": "cash_payment_due",
+      "tier": "important",
+      "title": "Payment due soon",
+      "detail": "Your next payment of $60.00 is due in 5 days."
+    },
+    {
+      "id": "unread_messages",
+      "tier": "important",
+      "title": "1 unread message",
+      "detail": "From Sam, about laser cutter training."
+    }
+  ]
+}

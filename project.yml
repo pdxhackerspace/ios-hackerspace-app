@@ -1,0 +1,87 @@
+# XcodeGen project. Run scripts/generate.sh, which sets BRAND.
+name: MemberApp
+options:
+  bundleIdPrefix: org.example
+  deploymentTarget: { iOS: "18.0" }
+  createIntermediateGroups: true
+  groupSortPosition: top
+configFiles:
+  Debug: Config/Brands/${BRAND}/Brand.xcconfig
+  Release: Config/Brands/${BRAND}/Brand.xcconfig
+packages:
+  SpaceKit: { path: Packages/SpaceKit }
+  SpaceApp: { path: Packages/SpaceApp }
+targets:
+  MemberApp:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - path: Config/Brands/${BRAND}
+        excludes: ["*.xcconfig", "*.entitlements"]
+    dependencies:
+      - { package: SpaceApp, product: SpaceApp }
+      - { target: MemberWidgets }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BRAND_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_ENTITLEMENTS: $(APP_ENTITLEMENTS)
+    info:
+      path: Generated/App-Info.plist
+      properties:
+        CFBundleDisplayName: $(BRAND_DISPLAY_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        SpaceConfig: $(SPACE_CONFIG)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: &all
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [$(BRAND_BUNDLE_ID).refresh]
+        NSSupportsLiveActivities: true
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: $(BRAND_BUNDLE_ID)
+            CFBundleURLSchemes: [$(BRAND_URL_SCHEME)]
+  MemberWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - path: Config/Brands/${BRAND}
+        excludes: ["*.xcconfig", "*.entitlements"]
+    dependencies:
+      - { package: SpaceKit, product: SpaceServices }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BRAND_BUNDLE_ID).widgets
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: Generated/Widgets-Info.plist
+      properties:
+        CFBundleDisplayName: $(BRAND_DISPLAY_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        SpaceConfig: $(SPACE_CONFIG)
+        BrandURLScheme: $(BRAND_URL_SCHEME)
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+  MemberAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: MemberApp }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BRAND_BUNDLE_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  MemberApp:
+    build: { targets: { MemberApp: all, MemberAppUITests: [test] } }
+    run: { config: Debug }
+    test: { config: Debug, targets: [MemberAppUITests] }
+    archive: { config: Release }

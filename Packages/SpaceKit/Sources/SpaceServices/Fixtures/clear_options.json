@@ -1,0 +1,28 @@
+{
+  "outcomes": [
+    "success",
+    "failed"
+  ],
+  "failure_reasons": [
+    {
+      "value": "spaghetti",
+      "label": "Spaghetti"
+    },
+    {
+      "value": "printer_jammed",
+      "label": "Printer jammed"
+    },
+    {
+      "value": "filament_issue",
+      "label": "Filament issue"
+    },
+    {
+      "value": "other",
+      "label": "Other"
+    }
+  ],
+  "detail_required_for": [
+    "other"
+  ],
+  "label_printers": []
+}

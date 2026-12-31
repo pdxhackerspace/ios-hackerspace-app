@@ -1,0 +1,29 @@
+{
+  "data": {
+    "standing": "current_member",
+    "standing_text": "Your membership is current",
+    "has_access": true,
+    "member_since": "2024-03-02T18:00:00Z",
+    "plan_name": "Monthly member",
+    "dues": {
+      "text": "Your next payment of $60.00 is due in 5 days.",
+      "due_at": "@+7200",
+      "action_needed": false,
+      "pay_url": "https://members.example.org/pay"
+    },
+    "trainings": [
+      {
+        "id": 1,
+        "topic": "3D printers",
+        "trained_at": "2024-03-09T20:00:00Z",
+        "paused": false
+      },
+      {
+        "id": 2,
+        "topic": "Woodshop",
+        "trained_at": "2024-06-15T20:00:00Z",
+        "paused": false
+      }
+    ]
+  }
+}

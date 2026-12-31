@@ -1,0 +1,147 @@
+{
+  "events": [],
+  "occurrences": [
+    {
+      "id": 1001,
+      "slug": "open-house",
+      "occurs_at": "@+1500",
+      "duration": 180,
+      "is_cancelled": false,
+      "is_postponed": false,
+      "in_progress": false,
+      "postponed_until": null,
+      "open_to": "public",
+      "event": {
+        "id": 1,
+        "slug": "open-house",
+        "title": "Open House",
+        "description": "Come and look around, meet people, and ask about joining.\n\nNo need to book.",
+        "hosts": [
+          "Sam",
+          "Jo"
+        ],
+        "location": {
+          "id": 1,
+          "name": "Main room"
+        }
+      },
+      "location": {
+        "id": 1,
+        "name": "Main room"
+      },
+      "description": null
+    },
+    {
+      "id": 1002,
+      "slug": "laser-cutter-training",
+      "occurs_at": "@+4380",
+      "duration": 120,
+      "is_cancelled": false,
+      "is_postponed": false,
+      "in_progress": false,
+      "postponed_until": null,
+      "open_to": "members",
+      "event": {
+        "id": 2,
+        "slug": "laser-cutter-training",
+        "title": "Laser cutter training",
+        "description": "How to use the laser cutter safely. Bring a design if you have one.",
+        "hosts": [
+          "Sam"
+        ],
+        "location": {
+          "id": 1,
+          "name": "Laser room"
+        }
+      },
+      "location": {
+        "id": 1,
+        "name": "Laser room"
+      },
+      "description": null
+    },
+    {
+      "id": 1003,
+      "slug": "electronics-night",
+      "occurs_at": "@+7230",
+      "duration": 150,
+      "is_cancelled": false,
+      "is_postponed": false,
+      "in_progress": false,
+      "postponed_until": null,
+      "open_to": "public",
+      "event": {
+        "id": 3,
+        "slug": "electronics-night",
+        "title": "Electronics night",
+        "description": "Bring something to fix or build. Tools and basic parts are provided.",
+        "hosts": [
+          "Ari"
+        ],
+        "location": {
+          "id": 1,
+          "name": "Electronics lab"
+        }
+      },
+      "location": {
+        "id": 1,
+        "name": "Electronics lab"
+      },
+      "description": null
+    },
+    {
+      "id": 1004,
+      "slug": "board-meeting",
+      "occurs_at": "@+12960",
+      "duration": 60,
+      "is_cancelled": false,
+      "is_postponed": false,
+      "in_progress": false,
+      "postponed_until": null,
+      "open_to": "members",
+      "event": {
+        "id": 4,
+        "slug": "board-meeting",
+        "title": "Board meeting",
+        "description": "Monthly meeting. Everyone is welcome to listen.",
+        "hosts": [
+          "Jo"
+        ],
+        "location": {
+          "id": 1,
+          "name": "Main room"
+        }
+      },
+      "location": {
+        "id": 1,
+        "name": "Main room"
+      },
+      "description": null
+    },
+    {
+      "id": 1090,
+      "slug": "private",
+      "occurs_at": "@+2880",
+      "duration": null,
+      "is_cancelled": false,
+      "is_postponed": false,
+      "in_progress": false,
+      "postponed_until": null,
+      "open_to": null,
+      "event": {
+        "id": 90,
+        "slug": "private",
+        "title": "Private Event",
+        "description": null,
+        "hosts": [],
+        "location": null
+      },
+      "location": null,
+      "description": null
+    },
+    {
+      "id": "unreadable"
+    }
+  ],
+  "generated_at": "@+0"
+}
