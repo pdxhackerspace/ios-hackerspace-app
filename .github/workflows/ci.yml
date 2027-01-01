@@ -15,7 +15,7 @@ concurrency:
 jobs:
   package:
     name: Lint and package tests
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -25,8 +25,8 @@ jobs:
 
   app:
     name: App (${{ matrix.brand }}, ${{ matrix.appearance }})
-    runs-on: xcode-27
-    timeout-minutes: 40
+    runs-on: macos-26
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -40,8 +40,19 @@ jobs:
       # The example brand runs every test on sample data.
       - if: matrix.brand == 'example'
         run: scripts/test-ui.sh example
+        # Shorter than the job's limit: a step that runs out of time fails, so the results below are still
+        # kept. A job that runs out of time is cancelled, and they would be lost.
+        timeout-minutes: 45
         env:
           APPEARANCE: ${{ matrix.appearance }}
+          # The hosted machine is too small for several simulators at once.
+          WORKERS: 1
+      - if: failure() && matrix.brand == 'example'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-results-${{ matrix.appearance }}-${{ github.run_attempt }}
+          path: build/*.xcresult
+          retention-days: 7
       # Real brands are only built, so that CI does not depend on a space's live servers.
       - if: matrix.brand != 'example'
         run: |

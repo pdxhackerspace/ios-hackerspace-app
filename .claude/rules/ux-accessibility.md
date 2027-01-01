@@ -54,3 +54,4 @@ Many members have ADHD, ASD or both. These are requirements, not preferences.
 - Read every footnote and label on screen after a bulk edit. Ours once ended up on the wrong sections.
 - A placeholder is not a label. Use `LabeledField`, so the question stays visible after typing.
 - White text on the accent colour fails in Dark Mode, where the accent is light. Use `PrimaryButton`.
+- The accent colour in the build settings is not enough: iOS 26 showed system blue. The app sets `.tint` itself.
