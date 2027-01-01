@@ -35,19 +35,34 @@ class AppTestCase: XCTestCase {
         try app.performAccessibilityAudit(
             for: [.contrast, .elementDetection, .hitRegion, .sufficientElementDescription, .trait]
         ) { issue in
-            // Skip what the system draws, disabled buttons, and rows that are scrolled away or half covered by a bar
-            // or the keyboard.
-            guard let element = issue.element, element.exists, element.isHittable, element.isEnabled
+            // Skip what the system draws, disabled buttons, and rows that are scrolled away.
+            guard let element = issue.element, element.exists, element.isHittable, element.isEnabled,
+                  !self.isBesideABar(element, issue.auditType)
             else { return true }
-            // Text fades out a little before it reaches a bar, and word suggestions sit just above the keyboard.
-            let bars = [
-                self.app.navigationBars.firstMatch, self.app.tabBars.firstMatch, self.app.keyboards.firstMatch,
-            ].filter(\.exists).map { $0.frame.insetBy(dx: 0, dy: -50) }
-            if bars.contains(where: { $0.intersects(element.frame) }) { return true }
             problems.append("\(issue.compactDescription): \(element.label)")
             return true
         }
         XCTAssertEqual(problems, [], name)
+    }
+
+    /// Whether a bar or the keyboard explains the problem. Only ones on screen count: a sheet covers the bars behind
+    /// it, and a keyboard that has gone can still exist.
+    private func isBesideABar(_ element: XCUIElement, _ problem: XCUIAccessibilityAuditType) -> Bool {
+        let frame = element.frame
+        let bars = (app.navigationBars.allElementsBoundByIndex + app.tabBars.allElementsBoundByIndex)
+            .filter(\.isHittable).map(\.frame)
+        // Text fades out a little before it reaches a bar. That changes its contrast and nothing else.
+        let fade: CGFloat = problem == .contrast ? 50 : 0
+        if bars.contains(where: { $0.insetBy(dx: 0, dy: -fade).intersects(frame) }) { return true }
+
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.exists else { return false }
+        let keys = keyboard.frame.intersection(app.frame)
+        guard keys.height > 100 else { return false }
+        if keys.intersects(frame) { return true }
+        // Word suggestions sit just above the keys, and empty ones have no name.
+        let suggestions = CGRect(x: keys.minX, y: keys.minY - 50, width: keys.width, height: 50)
+        return problem == .sufficientElementDescription && element.label.isEmpty && suggestions.contains(frame)
     }
 
     func wait(for element: XCUIElement, value: String) -> Bool {
