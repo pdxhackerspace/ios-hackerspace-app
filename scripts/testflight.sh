@@ -48,6 +48,7 @@ xcodebuild archive -quiet -project MemberApp.xcodeproj -scheme MemberApp \
   "${signing[@]}" CURRENT_PROJECT_VERSION="$build"
 
 echo "Signing for the App Store ($destination)"
-xcodebuild -exportArchive -archivePath "$out/app.xcarchive" -exportPath "$out" \
+# Apple's tools first: Xcode's packaging fails ("Copy failed") if it finds Homebrew's rsync.
+PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH" xcodebuild -exportArchive -archivePath "$out/app.xcarchive" -exportPath "$out" \
   -exportOptionsPlist "$out/options.plist" "${signing[@]}"
 echo "Done: $brand, build $build, from commit $(git rev-parse --short HEAD)"
