@@ -122,11 +122,16 @@ final class BrowsingTests: AppTestCase {
         app.buttons["Settings"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Account"].waitForExistence(timeout: patience))
         try audit("Settings")
-        app.buttons["Sign out"].firstMatch.tap()
-        // The question has a button with the same name as the one it covers, so wait for it and use the one in reach.
-        XCTAssertTrue(app.staticTexts["Sign out?"].waitForExistence(timeout: patience))
-        let confirm = app.buttons.matching(identifier: "Sign out").allElementsBoundByIndex.last(where: \.isHittable)
-        try XCTUnwrap(confirm).tap()
+        let signOut = app.buttons["Sign out"].firstMatch
+        let covered = signOut.frame
+        signOut.tap()
+        // The question has a button with the same name as the one it covers. Wait until only the new one is in reach.
+        let inReach = { self.app.buttons.matching(identifier: "Sign out").allElementsBoundByIndex.filter(\.isHittable) }
+        let ready = expectation(for: NSPredicate { _, _ in
+            MainActor.assumeIsolated { inReach().count == 1 && inReach().first?.frame != covered }
+        }, evaluatedWith: nil)
+        wait(for: [ready], timeout: patience)
+        try XCTUnwrap(inReach().first).tap()
         XCTAssertTrue(app.staticTexts["Coming up"].waitForExistence(timeout: patience))
         XCTAssertFalse(app.buttons["Printers"].exists)
     }
@@ -224,9 +229,16 @@ final class WritingTests: AppTestCase {
         XCTAssertTrue(toggle.waitForExistence(timeout: patience))
         XCTAssertTrue(wait(for: toggle, value: "1"))
         try audit("Reminder")
+        // The switch is on while iOS is still answering. This one is on only once the reminder is saved.
+        openTab("Home")
+        app.buttons["Settings"].firstMatch.tap()
+        reach(app.buttons["Notifications"].firstMatch).tap()
+        let category = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Events you chose")).firstMatch
+        XCTAssertTrue(category.waitForExistence(timeout: patience))
+        XCTAssertTrue(wait(for: category, value: "1"))
         // Sample events move with the clock, so a reminder left on would announce a new time during another test.
-        toggle.switches.firstMatch.tap()
-        XCTAssertTrue(wait(for: toggle, value: "0"))
+        category.switches.firstMatch.tap()
+        XCTAssertTrue(wait(for: category, value: "0"))
     }
 
     /// At the largest text size every screen must still work. The pictures are for a person to check.

@@ -36,30 +36,35 @@ public final class NotificationsModel {
     // MARK: Choices
 
     /// Choices waiting for the system's answer. Their switches stay on meanwhile, so a tap never looks ignored.
-    private var waitingCategories: Set<NotificationCategory> = []
-    private var waitingReminders: Set<EventItem.ID> = []
+    /// Each holds the latest request, so an answer to an earlier tap cannot decide a later one.
+    private var waitingCategories: [NotificationCategory: UUID] = [:]
+    private var waitingReminders: [EventItem.ID: UUID] = [:]
 
     func isOn(_ category: NotificationCategory) -> Bool {
-        enabled.contains(category) || waitingCategories.contains(category)
+        enabled.contains(category) || waitingCategories[category] != nil
     }
 
     func hasReminder(for event: EventItem) -> Bool {
-        reminders.includes(event.id) || waitingReminders.contains(event.id)
+        reminders.includes(event.id) || waitingReminders[event.id] != nil
     }
 
     func set(_ category: NotificationCategory, on: Bool) async {
         if on {
-            waitingCategories.insert(category)
+            let request = UUID()
+            waitingCategories[category] = request
             let allowed = await askSystem()
-            // Nothing is left to do if the member turned it off again while the question was open.
-            guard waitingCategories.remove(category) != nil, allowed else { return }
+            // Nothing is left to do if the member changed it again while the question was open.
+            guard waitingCategories[category] == request else { return }
+            waitingCategories[category] = nil
+            guard allowed else { return }
             saved.enabled.insert(category)
         } else {
-            waitingCategories.remove(category)
+            waitingCategories[category] = nil
             saved.enabled.remove(category)
             // Start fresh next time, so turning it back on does not send old news.
             switch category {
             case .events:
+                waitingReminders = [:]
                 saved.reminders.saved.keys.forEach(removeScheduled)
                 saved.reminders = EventReminders()
             case .prints: saved.prints = PrintWatch()
@@ -74,14 +79,17 @@ public final class NotificationsModel {
 
     func setReminder(_ on: Bool, for event: EventItem) async {
         guard on else {
-            waitingReminders.remove(event.id)
+            waitingReminders[event.id] = nil
             saved.reminders.remove(event.id)
             removeScheduled(event.id)
             return
         }
-        waitingReminders.insert(event.id)
+        let request = UUID()
+        waitingReminders[event.id] = request
         let allowed = await askSystem()
-        guard waitingReminders.remove(event.id) != nil, allowed else { return }
+        guard waitingReminders[event.id] == request else { return }
+        waitingReminders[event.id] = nil
+        guard allowed else { return }
         saved.enabled.insert(.events)
         saved.reminders.add(event)
         await didLoad(events: [event])
@@ -90,6 +98,8 @@ public final class NotificationsModel {
     /// Everything tied to a member goes. Reminders for events stay with the device's owner only
     /// while they are signed in, so they go too.
     func forgetMember() {
+        waitingCategories = [:]
+        waitingReminders = [:]
         saved = Saved()
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
