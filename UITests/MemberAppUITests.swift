@@ -125,13 +125,16 @@ final class BrowsingTests: AppTestCase {
         let signOut = app.buttons["Sign out"].firstMatch
         let covered = signOut.frame
         signOut.tap()
-        // The question has a button with the same name as the one it covers. Wait until only the new one is in reach.
-        let inReach = { self.app.buttons.matching(identifier: "Sign out").allElementsBoundByIndex.filter(\.isHittable) }
+        // The question has a button with the same name as the one it covers, and can list it more than once.
+        let confirm = {
+            self.app.buttons.matching(identifier: "Sign out").allElementsBoundByIndex
+                .first { $0.isHittable && $0.frame != covered }
+        }
         let ready = expectation(for: NSPredicate { _, _ in
-            MainActor.assumeIsolated { inReach().count == 1 && inReach().first?.frame != covered }
+            MainActor.assumeIsolated { confirm() != nil }
         }, evaluatedWith: nil)
         wait(for: [ready], timeout: patience)
-        try XCTUnwrap(inReach().first).tap()
+        try XCTUnwrap(confirm()).tap()
         XCTAssertTrue(app.staticTexts["Coming up"].waitForExistence(timeout: patience))
         XCTAssertFalse(app.buttons["Printers"].exists)
     }
@@ -214,15 +217,22 @@ final class WritingTests: AppTestCase {
 
     func testAskForAReminder() throws {
         try signIn()
+        // An earlier run on this simulator may have left reminders on. This turns them all off.
+        var category = openEventNotifications()
+        if category.value as? String == "1" {
+            category.switches.firstMatch.tap()
+            XCTAssertTrue(wait(for: category, value: "0"))
+        }
+        app.navigationBars["Notifications"].buttons.firstMatch.tap()
+        let done = app.buttons["Done"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: patience))
+        done.tap()
+
         openTab("Events")
         app.staticTexts["Electronics night"].firstMatch.tap()
         let toggle = app.switches["Remind me 1 hour before"].firstMatch
         XCTAssertTrue(toggle.waitForExistence(timeout: patience))
-        // An earlier run on this simulator may have left the reminder on.
-        if reach(toggle).value as? String == "1" {
-            toggle.switches.firstMatch.tap()
-            XCTAssertTrue(wait(for: toggle, value: "0"))
-        }
+        XCTAssertEqual(reach(toggle).value as? String, "0")
         toggle.switches.firstMatch.tap()
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
         if allow.waitForExistence(timeout: 5) { allow.tap() }
@@ -231,14 +241,20 @@ final class WritingTests: AppTestCase {
         try audit("Reminder")
         // The switch is on while iOS is still answering. This one is on only once the reminder is saved.
         openTab("Home")
-        app.buttons["Settings"].firstMatch.tap()
-        reach(app.buttons["Notifications"].firstMatch).tap()
-        let category = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Events you chose")).firstMatch
-        XCTAssertTrue(category.waitForExistence(timeout: patience))
+        category = openEventNotifications()
         XCTAssertTrue(wait(for: category, value: "1"))
         // Sample events move with the clock, so a reminder left on would announce a new time during another test.
         category.switches.firstMatch.tap()
         XCTAssertTrue(wait(for: category, value: "0"))
+    }
+
+    /// Opens notification settings from Home, and returns the switch for events.
+    private func openEventNotifications() -> XCUIElement {
+        app.buttons["Settings"].firstMatch.tap()
+        reach(app.buttons["Notifications"].firstMatch).tap()
+        let category = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Events you chose")).firstMatch
+        XCTAssertTrue(category.waitForExistence(timeout: patience))
+        return category
     }
 
     /// At the largest text size every screen must still work. The pictures are for a person to check.
