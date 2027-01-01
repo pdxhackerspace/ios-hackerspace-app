@@ -11,6 +11,7 @@ scripts/generate.sh [brand]   # write the .xcodeproj (default brand: pdxhackersp
 scripts/test.sh               # package tests on the Mac, no simulator
 scripts/test-ui.sh [brand]    # build for the simulator and run the UI tests (default: example)
 APPEARANCE=dark scripts/test-ui.sh   # the same in Dark Mode
+scripts/testflight.sh [brand] # build, sign and send to TestFlight
 scripts/lint.sh               # SwiftFormat, SwiftLint, hard-coded-name check
 ```
 
