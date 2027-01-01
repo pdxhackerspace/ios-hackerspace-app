@@ -40,6 +40,9 @@ jobs:
       # The example brand runs every test on sample data.
       - if: matrix.brand == 'example'
         run: scripts/test-ui.sh example
+        # Shorter than the job's limit: a step that runs out of time fails, so the results below are still
+        # kept. A job that runs out of time is cancelled, and they would be lost.
+        timeout-minutes: 45
         env:
           APPEARANCE: ${{ matrix.appearance }}
           # The hosted machine is too small for several simulators at once.
@@ -47,7 +50,7 @@ jobs:
       - if: failure() && matrix.brand == 'example'
         uses: actions/upload-artifact@v7
         with:
-          name: ui-results-${{ matrix.appearance }}
+          name: ui-results-${{ matrix.appearance }}-${{ github.run_attempt }}
           path: build/*.xcresult
           retention-days: 7
       # Real brands are only built, so that CI does not depend on a space's live servers.
