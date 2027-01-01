@@ -14,5 +14,3 @@ Generated/
 .env
 .env.*
 vendor/bundle/
-fastlane/report.xml
-fastlane/test_output/

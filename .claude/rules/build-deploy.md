@@ -11,5 +11,5 @@
 - Before a pull request: `scripts/lint.sh`, `scripts/test.sh`, `scripts/test-ui.sh` (light and `APPEARANCE=dark`).
 - Version is `MARKETING_VERSION` in `Config/Base.xcconfig`; the build number comes from CI.
 - `main` is always releasable. Short branches, pull requests, conventional commit subjects.
-- TestFlight: `bundle exec fastlane beta`. App Store submission is a deliberate manual step.
+- TestFlight: `scripts/testflight.sh`. App Store submission is a deliberate manual step.
 - Privacy manifest kept accurate. No analytics or tracking SDKs. Crash reports are Apple's own.

@@ -211,7 +211,7 @@ Goes into `.claude/rules/build-deploy.md`.
 - **Environments:** each brand can define `dev`, `staging` and `production` service URLs; debug builds default to non-production and show which one in Settings.
 - **Tests:** unit tests for every package (`swift test` where possible); decoding tests against recorded fixtures for every endpoint used; one UI smoke test per brand (launch, sign-in screen visible); an automated accessibility audit on main screens.
 - **CI (GitHub Actions, macOS runner):** on every PR, generate the project, lint, build and test the `pdxhackerspace` and `example` brands, and run the hard-coded-name check.
-- **Release:** semantic version in one xcconfig; build number from CI. `main` is always releasable. Tagged builds go to TestFlight via fastlane with an App Store Connect API key; App Store submission is a manual, deliberate step.
+- **Release:** semantic version in one xcconfig; build number from CI. `main` is always releasable. Builds go to TestFlight with `scripts/testflight.sh`, run by a person.
 - **Privacy:** a privacy manifest (`PrivacyInfo.xcprivacy`), no third-party analytics or tracking SDKs, crash reporting limited to Apple's own.
 - **Git:** short-lived branches, PRs into `main`, conventional commit subjects.
 - **Another space shipping it:** copy `Config/Brands/example`, fill it in, build with their own Apple developer team. Documented in `docs/adding-a-brand.md`.
