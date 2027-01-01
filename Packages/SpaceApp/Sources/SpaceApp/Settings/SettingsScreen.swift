@@ -89,7 +89,7 @@ struct NotificationsScreen: View {
             ) {
                 ForEach(NotificationCategory.allCases.filter(notifications.available.contains)) { category in
                     Toggle(isOn: Binding {
-                        notifications.enabled.contains(category)
+                        notifications.isOn(category)
                     } set: { on in
                         Task {
                             await notifications.set(category, on: on)

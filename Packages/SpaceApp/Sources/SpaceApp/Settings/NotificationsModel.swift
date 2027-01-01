@@ -35,11 +35,27 @@ public final class NotificationsModel {
 
     // MARK: Choices
 
+    /// Choices waiting for the system's answer. Their switches stay on meanwhile, so a tap never looks ignored.
+    private var waitingCategories: Set<NotificationCategory> = []
+    private var waitingReminders: Set<EventItem.ID> = []
+
+    func isOn(_ category: NotificationCategory) -> Bool {
+        enabled.contains(category) || waitingCategories.contains(category)
+    }
+
+    func hasReminder(for event: EventItem) -> Bool {
+        reminders.includes(event.id) || waitingReminders.contains(event.id)
+    }
+
     func set(_ category: NotificationCategory, on: Bool) async {
         if on {
-            guard await askSystem() else { return }
+            waitingCategories.insert(category)
+            let allowed = await askSystem()
+            // Nothing is left to do if the member turned it off again while the question was open.
+            guard waitingCategories.remove(category) != nil, allowed else { return }
             saved.enabled.insert(category)
         } else {
+            waitingCategories.remove(category)
             saved.enabled.remove(category)
             // Start fresh next time, so turning it back on does not send old news.
             switch category {
@@ -58,11 +74,14 @@ public final class NotificationsModel {
 
     func setReminder(_ on: Bool, for event: EventItem) async {
         guard on else {
+            waitingReminders.remove(event.id)
             saved.reminders.remove(event.id)
             removeScheduled(event.id)
             return
         }
-        guard await askSystem() else { return }
+        waitingReminders.insert(event.id)
+        let allowed = await askSystem()
+        guard waitingReminders.remove(event.id) != nil, allowed else { return }
         saved.enabled.insert(.events)
         saved.reminders.add(event)
         await didLoad(events: [event])
@@ -81,6 +100,10 @@ public final class NotificationsModel {
     }
 
     private func askSystem() async -> Bool {
+        if await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized {
+            isBlocked = false
+            return true
+        }
         let allowed = await (try? UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]))
         isBlocked = allowed != true
         return allowed == true

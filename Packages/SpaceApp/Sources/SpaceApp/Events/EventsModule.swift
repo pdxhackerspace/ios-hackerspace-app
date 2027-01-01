@@ -177,7 +177,7 @@ struct EventScreen: View {
                 : "You will also hear if this event moves or is cancelled."
         ) {
             Toggle("Remind me 1 hour before", isOn: Binding {
-                notifications.reminders.includes(event.id)
+                notifications.hasReminder(for: event)
             } set: { on in
                 Task { await notifications.setReminder(on, for: event) }
             })

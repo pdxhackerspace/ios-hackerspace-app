@@ -123,7 +123,10 @@ final class BrowsingTests: AppTestCase {
         XCTAssertTrue(app.staticTexts["Account"].waitForExistence(timeout: patience))
         try audit("Settings")
         app.buttons["Sign out"].firstMatch.tap()
-        app.buttons.matching(identifier: "Sign out").allElementsBoundByIndex.last?.tap()
+        // The question has a button with the same name as the one it covers, so wait for it and use the one in reach.
+        XCTAssertTrue(app.staticTexts["Sign out?"].waitForExistence(timeout: patience))
+        let confirm = app.buttons.matching(identifier: "Sign out").allElementsBoundByIndex.last(where: \.isHittable)
+        try XCTUnwrap(confirm).tap()
         XCTAssertTrue(app.staticTexts["Coming up"].waitForExistence(timeout: patience))
         XCTAssertFalse(app.buttons["Printers"].exists)
     }
