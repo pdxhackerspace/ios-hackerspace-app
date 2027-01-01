@@ -4,6 +4,11 @@
 # Uses the Apple account signed in to Xcode, or an App Store Connect key if ASC_KEY_PATH, ASC_KEY_ID and
 # ASC_ISSUER_ID are set. Inviting testers and submitting for review stay manual. See docs/releasing.md.
 set -euo pipefail
+if [ -n "${ASC_KEY_PATH:-}" ]; then
+  [ -f "$ASC_KEY_PATH" ] || { echo "There is no key file at $ASC_KEY_PATH." >&2; exit 1; }
+  # xcodebuild needs the full path, and the next line changes folder.
+  ASC_KEY_PATH="$(cd "$(dirname "$ASC_KEY_PATH")" && pwd)/$(basename "$ASC_KEY_PATH")"
+fi
 cd "$(dirname "$0")/.."
 brand="${1:-pdxhackerspace}"
 build="${BUILD_NUMBER:-$(date -u +%Y%m%d%H%M)}"
