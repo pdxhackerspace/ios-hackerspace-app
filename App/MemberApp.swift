@@ -14,7 +14,8 @@ struct MemberApp: App {
         WindowGroup {
             switch delegate.model {
             case let .success(model):
-                RootView(model: model)
+                // Set here as well as in the build settings: on iOS 26 the system's own blue appeared instead.
+                RootView(model: model).tint(Color("AccentColor"))
             case let .failure(error):
                 ContentUnavailableView(
                     "This app is not set up correctly", systemImage: "wrench.and.screwdriver",

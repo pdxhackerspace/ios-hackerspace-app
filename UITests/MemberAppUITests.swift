@@ -39,9 +39,10 @@ class AppTestCase: XCTestCase {
             // or the keyboard.
             guard let element = issue.element, element.exists, element.isHittable, element.isEnabled
             else { return true }
+            // Text fades out a little before it reaches a bar, and word suggestions sit just above the keyboard.
             let bars = [
                 self.app.navigationBars.firstMatch, self.app.tabBars.firstMatch, self.app.keyboards.firstMatch,
-            ].filter(\.exists).map(\.frame)
+            ].filter(\.exists).map { $0.frame.insetBy(dx: 0, dy: -50) }
             if bars.contains(where: { $0.intersects(element.frame) }) { return true }
             problems.append("\(issue.compactDescription): \(element.label)")
             return true
