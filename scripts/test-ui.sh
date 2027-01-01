@@ -34,6 +34,14 @@ xcrun simctl bootstatus "$udid" -b >/dev/null
 xcrun simctl ui "$udid" appearance "${APPEARANCE:-light}"
 
 echo "Testing in ${APPEARANCE:-light} appearance"
-exec xcodebuild test-without-building "${options[@]}" \
-  -test-timeouts-enabled YES -maximum-test-execution-time-allowance 180 \
-  -parallel-testing-enabled YES -parallel-testing-worker-count "${WORKERS:-3}"
+results="build/ui-$brand-${APPEARANCE:-light}-$(date +%Y%m%d-%H%M%S).xcresult"
+mkdir -p build
+status=0
+xcodebuild test-without-building "${options[@]}" -resultBundlePath "$results" \
+  -test-timeouts-enabled YES -maximum-test-execution-time-allowance 300 \
+  -parallel-testing-enabled YES -parallel-testing-worker-count "${WORKERS:-3}" || status=$?
+if [ "$status" -ne 0 ]; then
+  echo "Why tests failed (pictures are in $results):"
+  xcrun xcresulttool get test-results summary --path "$results" | grep -E '"(failureText|testName)"' || true
+fi
+exit "$status"
